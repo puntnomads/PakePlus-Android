@@ -224,7 +224,22 @@ class MainActivity : AppCompatActivity() {
         if (isFullScreenMode) {
             window.decorView.post { hideSystemUI() }
         }
-        webView = findViewById<WebView>(R.id.webview)
+        // Get the original WebView from layout to find its parent and layout params
+        val originalWebView = findViewById<WebView>(R.id.webview)
+        val webViewParent = originalWebView.parent as ViewGroup
+        val layoutParams = originalWebView.layoutParams
+        val index = webViewParent.indexOfChild(originalWebView)
+        // Remove the original WebView
+        webViewParent.removeView(originalWebView)
+        // Create new WebView with onWindowVisibilityChanged override
+        webView = object : WebView(this) {
+            override fun onWindowVisibilityChanged(visibility: Int) {
+                super.onWindowVisibilityChanged(View.VISIBLE)
+            }
+        }
+        // Add the new WebView to the parent at the same position
+        webView.id = R.id.webview
+        webViewParent.addView(webView, index, layoutParams)
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -340,10 +355,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
-        webView.onPause()
+        // webView.onPause()
         // 如果正在全屏播放视频，暂停播放
         if (customView != null) {
-            webView.pauseTimers()
+            // webView.pauseTimers()
         }
     }
 
